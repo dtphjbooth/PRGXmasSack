@@ -30,6 +30,13 @@ const left = s => {
 const refill = s => { if (!left(s).length) s.round++; };
 if (!Object.keys(PRIZES).length) throw new Error('prizes.json is empty');
 commit(refill);
+commit(s => {
+  const name = 'Katelin';
+  const keep = 'Lunch on the boss: Manager takes you out for a sit-down lunch';
+  const theirs = w => w.name.toLowerCase() === name;
+  const kept = w => theirs(w) && PRIZES[w.id] === keep;
+  if (s.wins.some(kept)) s.wins = s.wins.filter(w => !theirs(w) || kept(w));
+});
 const winners = () => state.wins.map(w => ({ id: w.key, name: w.name, at: w.at, prize: PRIZES[w.id] ?? w.id })).reverse();
 const overview = () => ({ inSack: left(state).map(id => PRIZES[id]), wins: winners() });
 
