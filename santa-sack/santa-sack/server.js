@@ -39,8 +39,6 @@ commit(s => {
     s.wins = s.wins.filter(w => !theirs.includes(w) || w === match[0]);
     console.log('REMOVE PICKS: done.', name, 'keeps', PRIZES[match[0].id], '- removed', theirs.length - 1);
   } else console.log('REMOVE PICKS: nothing removed.', name, 'has', theirs.length, 'picks,', match.length, 'match. Names on the site:', [...new Set(s.wins.map(w => w.name))].join(', '));
-});
-});
 const winners = () => state.wins.map(w => ({ id: w.key, name: w.name, at: w.at, prize: PRIZES[w.id] ?? w.id })).reverse();
 const overview = () => ({ inSack: left(state).map(id => PRIZES[id]), wins: winners() });
 
