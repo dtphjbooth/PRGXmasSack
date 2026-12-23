@@ -29,13 +29,17 @@ const left = s => {
 };
 const refill = s => { if (!left(s).length) s.round++; };
 if (!Object.keys(PRIZES).length) throw new Error('prizes.json is empty');
-commit(refill);
 commit(s => {
   const name = 'Katelin';
   const keep = 'Lunch on the boss: Manager takes you out for a sit-down lunch';
-  const theirs = w => w.name.toLowerCase() === name;
-  const kept = w => theirs(w) && PRIZES[w.id] === keep;
-  if (s.wins.some(kept)) s.wins = s.wins.filter(w => !theirs(w) || kept(w));
+  const tidy = t => String(t).toLowerCase().replace(/[^a-z0-9£]/g, '');
+  const theirs = s.wins.filter(w => tidy(w.name) === tidy(name));
+  const match = theirs.filter(w => tidy(PRIZES[w.id]).includes(tidy(keep)));
+  if (new Set(match.map(w => w.id)).size === 1) {
+    s.wins = s.wins.filter(w => !theirs.includes(w) || w === match[0]);
+    console.log('REMOVE PICKS: done.', name, 'keeps', PRIZES[match[0].id], '- removed', theirs.length - 1);
+  } else console.log('REMOVE PICKS: nothing removed.', name, 'has', theirs.length, 'picks,', match.length, 'match. Names on the site:', [...new Set(s.wins.map(w => w.name))].join(', '));
+});
 });
 const winners = () => state.wins.map(w => ({ id: w.key, name: w.name, at: w.at, prize: PRIZES[w.id] ?? w.id })).reverse();
 const overview = () => ({ inSack: left(state).map(id => PRIZES[id]), wins: winners() });
